@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+<link href="./output.css" rel="stylesheet">
+  <title>Carrinho</title>
+
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-green-600 text-white p-4">
+  <h1 class="text-3xl font-bold text-center">
+    Meu Carrinho
+  </h1>
+</header>
+
+<section class="container mx-auto py-10">
+
+  <div id="itens"
+    class="space-y-4">
+  </div>
+
+  <div class="bg-white p-6 rounded-xl shadow mt-8">
+
+    <h2 class="text-2xl font-bold">
+      Total:
+      <span id="total">
+        R$ 0
+      </span>
+    </h2>
+
+    <button
+      onclick="finalizarPedido()"
+      class="mt-6 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+
+      Finalizar Pedido
+
+    </button>
+
+  </div>
+
+</section>
+
+<script>
+
+const API = "http://localhost:8080";
+
+let pedidoAtual = null;
+
+async function carregarCarrinho() {
+
+  const usuarioId = localStorage.getItem("usuarioId");
+
+  const response =
+    await fetch(`${API}/api/pedidos/carrinho/${usuarioId}`);
+
+  pedidoAtual = await response.json();
+
+  document.getElementById("total")
+    .innerText = `R$ ${pedidoAtual.valorTotal}`;
+
+  carregarItens(pedidoAtual.idPedido);
+}
+
+async function carregarItens(idPedido){
+
+  const response =
+    await fetch(`${API}/api/itens-pedido/pedido/${idPedido}`);
+
+  const itens = await response.json();
+
+  const container = document.getElementById("itens");
+
+  container.innerHTML = "";
+
+  itens.forEach(item => {
+
+    container.innerHTML += `
+
+      <div class="bg-white rounded-xl shadow p-5 flex justify-between items-center">
+
+        <div>
+
+          <h2 class="font-bold text-xl">
+            ${item.nomeProduto}
+          </h2>
+
+          <p>
+            Quantidade: ${item.quantidade}
+          </p>
+
+          <p class="text-green-600 font-bold">
+            R$ ${item.precoUnitario}
+          </p>
+
+        </div>
+
+        <button
+          onclick="removerItem(${item.idItemPedido})"
+          class="bg-red-500 text-white px-4 py-2 rounded">
+
+          Remover
+
+        </button>
+
+      </div>
+
+    `;
+  });
+}
+
+async function removerItem(idItem){
+
+  await fetch(
+    `${API}/api/itens-pedido/${idItem}/pedido/${pedidoAtual.idPedido}`,
+    {
+      method: "DELETE"
+    }
+  );
+
+  carregarCarrinho();
+}
+
+async function finalizarPedido(){
+
+  await fetch(
+    `${API}/api/pedidos/finalizar/${pedidoAtual.idPedido}`,
+    {
+      method: "PUT"
+    }
+  );
+
+  alert("Pedido finalizado!");
+
+  window.location.reload();
+}
+
+carregarCarrinho();
+
+</script>
+
+</body>
+</html>
+
