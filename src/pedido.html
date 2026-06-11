@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="./output.css" rel="stylesheet">
+<title>Meus Pedidos</title>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-green-600 text-white p-4">
+    <h1 class="text-3xl font-bold text-center">
+        Meus Pedidos
+    </h1>
+</header>
+
+<section class="container mx-auto py-10">
+
+    <div id="pedidos" class="space-y-4">
+
+    </div>
+
+</section>
+
+<script>
+
+const API = "http://localhost:8080";
+
+async function carregarPedidos(){
+
+    const usuarioId = localStorage.getItem("usuarioId");
+
+    const response =
+      await fetch(`${API}/api/pedidos/usuario/${usuarioId}`);
+
+    const pedidos = await response.json();
+
+    const container =
+      document.getElementById("pedidos");
+
+    container.innerHTML = "";
+
+    pedidos.forEach(pedido => {
+
+        container.innerHTML += `
+        
+        <div class="bg-white p-6 rounded-xl shadow">
+
+            <h2 class="text-xl font-bold">
+                Pedido #${pedido.idPedido}
+            </h2>
+
+            <p class="mt-2">
+                Status:
+                <span class="font-bold text-green-600">
+                    ${pedido.status}
+                </span>
+            </p>
+
+            <p>
+                Total:
+                R$ ${pedido.valorTotal}
+            </p>
+
+            <p>
+                Data:
+                ${pedido.dataPedido}
+            </p>
+
+            ${
+              pedido.status === "ABERTO"
+              ?
+              `
+                <button
+                    onclick="cancelarPedido(${pedido.idPedido})"
+                    class="mt-4 bg-red-500 text-white px-4 py-2 rounded">
+                    Cancelar Pedido
+                </button>
+              `
+              :
+              ""
+            }
+
+        </div>
+
+        `;
+    });
+
+}
+
+async function cancelarPedido(idPedido){
+
+    await fetch(
+      `${API}/api/pedidos/${idPedido}/cancelar`,
+      {
+          method:"PUT"
+      }
+    );
+
+    alert("Pedido cancelado!");
+
+    carregarPedidos();
+}
+
+carregarPedidos();
+
+</script>
+
+</body>
+</html>

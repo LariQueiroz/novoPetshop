@@ -17,10 +17,13 @@
       <h1 class="text-3xl font-bold">🐾 PetShop</h1>
 
       <nav class="flex gap-6">
-        <a href="index.html" class="hover:text-yellow-300">Produtos</a>
-        <a href="usuario.html" class="hover:text-yellow-300">Usuário</a>
-        <a href="carrinho.html" class="hover:text-yellow-300">Carrinho</a>
-      </nav>
+  <a href="index.html" class="hover:text-yellow-300">Produtos</a>
+  <a href="usuario.html" class="hover:text-yellow-300">Usuário</a>
+  <a href="carrinho.html" class="hover:text-yellow-300">Carrinho</a>
+  <a href="pedido.html" class="hover:text-yellow-300">Meus Pedidos</a>
+  <a href="perfil.html" class="hover:text-yellow-300">Perfil</a>
+  <a href="admin.html" class="hover:text-yellow-300">Admin</a>
+</nav>
     </div>
   </header>
 
@@ -117,7 +120,13 @@ function renderizarProdutos(produtos) {
   produtos.forEach(produto => {
 
     container.innerHTML += `
-      <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+      <div
+  onclick="abrirProduto(${produto.id_produto})"
+  style="transition:0.3s"
+  onmouseover="this.style.transform='scale(1.05)'"
+  onmouseout="this.style.transform='scale(1)'"
+  class="bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer"
+>
 
         <img
           src="data:image/jpeg;base64,${produto.imagem}"
@@ -196,6 +205,10 @@ async function adicionarCarrinho(idProduto) {
 
 carregarCategorias();
 carregarProdutos();
+
+function abrirProduto(idProduto){
+  window.location.href = `produto.html?id=${idProduto}`;
+}
 
 </script>
 

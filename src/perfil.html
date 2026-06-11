@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="./output.css" rel="stylesheet">
+<title>Perfil</title>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-green-600 text-white p-4">
+    <h1 class="text-3xl font-bold text-center">
+        Meu Perfil
+    </h1>
+</header>
+
+<div class="container mx-auto py-10">
+
+    <div class="bg-white rounded-xl shadow p-8 max-w-2xl mx-auto">
+
+        <div class="flex justify-center">
+
+            <img
+                id="foto"
+                class="w-40 h-40 rounded-full object-cover border-4 border-green-500"
+            >
+
+        </div>
+
+        <div class="mt-8 space-y-4">
+
+            <input
+                id="nome"
+                class="w-full border p-3 rounded"
+                placeholder="Nome"
+            >
+
+            <input
+                id="email"
+                class="w-full border p-3 rounded"
+                placeholder="Email"
+            >
+
+            <input
+                id="endereco"
+                class="w-full border p-3 rounded"
+                placeholder="Endereço"
+            >
+
+            <input
+                id="bairro"
+                class="w-full border p-3 rounded"
+                placeholder="Bairro"
+            >
+
+            <input
+                id="cidade"
+                class="w-full border p-3 rounded"
+                placeholder="Cidade"
+            >
+
+            <input
+                id="estado"
+                class="w-full border p-3 rounded"
+                placeholder="Estado"
+            >
+
+            <input
+                id="cep"
+                class="w-full border p-3 rounded"
+                placeholder="CEP"
+            >
+
+            <button
+                onclick="salvarPerfil()"
+                class="w-full bg-green-600 text-white py-3 rounded hover:bg-green-700">
+
+                Salvar Alterações
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:8080";
+
+let usuarioAtual;
+
+async function carregarPerfil(){
+
+    const usuarioId =
+      localStorage.getItem("usuarioId");
+
+    const response =
+      await fetch(`${API}/usuarios/${usuarioId}`);
+
+    usuarioAtual =
+      await response.json();
+
+    document.getElementById("nome").value =
+      usuarioAtual.nome || "";
+
+    document.getElementById("email").value =
+      usuarioAtual.email || "";
+
+    document.getElementById("endereco").value =
+      usuarioAtual.endereco || "";
+
+    document.getElementById("bairro").value =
+      usuarioAtual.bairro || "";
+
+    document.getElementById("cidade").value =
+      usuarioAtual.cidade || "";
+
+    document.getElementById("estado").value =
+      usuarioAtual.estado || "";
+
+    document.getElementById("cep").value =
+      usuarioAtual.cep || "";
+
+    if(usuarioAtual.foto){
+
+        document.getElementById("foto").src =
+          `data:image/jpeg;base64,${usuarioAtual.foto}`;
+    }
+}
+
+async function salvarPerfil(){
+
+    const usuario = {
+
+        ...usuarioAtual,
+
+        nome:
+          document.getElementById("nome").value,
+
+        email:
+          document.getElementById("email").value,
+
+        endereco:
+          document.getElementById("endereco").value,
+
+        bairro:
+          document.getElementById("bairro").value,
+
+        cidade:
+          document.getElementById("cidade").value,
+
+        estado:
+          document.getElementById("estado").value,
+
+        cep:
+          document.getElementById("cep").value
+    };
+
+    const response = await fetch(
+
+      `${API}/usuarios/${usuarioAtual.id}`,
+
+      {
+          method:"PUT",
+          headers:{
+              "Content-Type":"application/json"
+          },
+          body: JSON.stringify(usuario)
+      }
+
+    );
+
+    if(response.ok){
+
+        alert("Perfil atualizado!");
+
+    }else{
+
+        alert("Erro ao atualizar perfil.");
+    }
+}
+
+carregarPerfil();
+
+</script>
+
+</body>
+</html>

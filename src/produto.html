@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="./output.css" rel="stylesheet">
+<title>Detalhes do Produto</title>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-green-600 text-white p-4">
+  <h1 class="text-3xl font-bold text-center">
+    Detalhes do Produto
+  </h1>
+</header>
+
+<div class="container mx-auto py-10">
+
+  <div id="produto"
+       class="bg-white rounded-xl shadow-lg p-6">
+  </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:8080";
+
+const params = new URLSearchParams(window.location.search);
+const idProduto = params.get("id");
+
+async function carregarProduto(){
+
+    const response =
+      await fetch(`${API}/api/produtos/${idProduto}`);
+
+    const produto = await response.json();
+
+    document.getElementById("produto").innerHTML = `
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <img
+          src="data:image/jpeg;base64,${produto.imagem}"
+          class="w-full rounded-lg shadow"
+        >
+
+        <div>
+
+          <h2 class="text-4xl font-bold mb-4">
+            ${produto.nome}
+          </h2>
+
+          <p class="text-gray-600 mb-6">
+            ${produto.descricao}
+          </p>
+
+          <p class="text-lg">
+            Estoque: ${produto.qtd_estoque}
+          </p>
+
+          <p class="text-3xl font-bold text-green-600 mt-4">
+            R$ ${produto.preco_desconto}
+          </p>
+
+          <button
+            onclick="adicionarCarrinho(${produto.id_produto})"
+            class="mt-6 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">
+
+            Adicionar ao Carrinho
+
+          </button>
+
+        </div>
+
+      </div>
+    `;
+}
+
+async function adicionarCarrinho(idProduto){
+
+  const usuarioId = localStorage.getItem("usuarioId");
+
+  if(!usuarioId){
+    alert("Faça login primeiro");
+    return;
+  }
+
+  await fetch(
+    `${API}/api/itens-pedido/adicionar?usuarioId=${usuarioId}&produtoId=${idProduto}&quantidade=1`,
+    {
+      method: "POST"
+    }
+  );
+
+  alert("Produto adicionado ao carrinho!");
+}
+
+carregarProduto();
+
+</script>
+
+</body>
+</html>

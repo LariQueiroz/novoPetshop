@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<link href="./output.css" rel="stylesheet">
+<title>Produto</title>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="container mx-auto py-10">
+
+<div class="bg-white p-8 rounded-xl shadow max-w-xl mx-auto">
+
+<h1 class="text-3xl font-bold mb-6">
+Produto
+</h1>
+
+<input id="nome" class="w-full border p-3 mb-4 rounded" placeholder="Nome">
+
+<textarea id="descricao" class="w-full border p-3 mb-4 rounded" placeholder="Descrição"></textarea>
+
+<input id="preco" type="number" class="w-full border p-3 mb-4 rounded" placeholder="Preço">
+
+<input id="desconto" type="number" class="w-full border p-3 mb-4 rounded" placeholder="Preço Desconto">
+
+<input id="estoque" type="number" class="w-full border p-3 mb-4 rounded" placeholder="Estoque">
+
+<input id="imagem" type="file" class="w-full mb-4">
+
+<button
+onclick="salvar()"
+class="bg-green-600 text-white px-6 py-3 rounded">
+
+Salvar
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:8080";
+
+async function salvar(){
+
+    const formData = new FormData();
+
+    formData.append("nome",
+        document.getElementById("nome").value);
+
+    formData.append("descricao",
+        document.getElementById("descricao").value);
+
+    formData.append("preco",
+        document.getElementById("preco").value);
+
+    formData.append("preco_desconto",
+        document.getElementById("desconto").value);
+
+    formData.append("qtd_estoque",
+        document.getElementById("estoque").value);
+
+    formData.append("id_categoria",1);
+
+    formData.append(
+        "imagem",
+        document.getElementById("imagem").files[0]
+    );
+
+    await fetch(
+      `${API}/api/produtos`,
+      {
+          method:"POST",
+          body:formData
+      }
+    );
+
+    alert("Produto salvo!");
+
+    window.location =
+      "admin-produtos.html";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<link href="./output.css" rel="stylesheet">
+<title>Categorias</title>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="container mx-auto py-10">
+
+<h1 class="text-3xl font-bold mb-6">
+Categorias
+</h1>
+
+<input
+id="nome"
+placeholder="Nome"
+class="border p-3 rounded">
+
+<button
+onclick="salvarCategoria()"
+class="bg-green-600 text-white px-4 py-3 rounded">
+
+Salvar
+
+</button>
+
+<div id="categorias" class="mt-8"></div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:8080";
+
+async function carregarCategorias(){
+
+const response =
+await fetch(`${API}/api/categorias`);
+
+const categorias =
+await response.json();
+
+const container =
+document.getElementById("categorias");
+
+container.innerHTML = "";
+
+categorias.forEach(cat=>{
+
+container.innerHTML += `
+
+<div class="bg-white p-4 rounded shadow mb-2">
+
+${cat.nome}
+
+</div>
+
+`;
+
+});
+
+}
+
+async function salvarCategoria(){
+
+const nome =
+document.getElementById("nome").value;
+
+await fetch(
+`${API}/api/categorias`,
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+nome:nome,
+descricao:"Categoria criada pelo admin",
+ativo:true
+})
+}
+);
+
+carregarCategorias();
+
+}
+
+carregarCategorias();
+
+</script>
+
+</body>
+</html>
