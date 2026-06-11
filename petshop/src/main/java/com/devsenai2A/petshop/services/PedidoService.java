@@ -7,8 +7,10 @@ import org.springframework.stereotype.Service;
 
 import com.devsenai2A.petshop.entities.ItensPedido;
 import com.devsenai2A.petshop.entities.Pedido;
+import com.devsenai2A.petshop.entities.Produto;
 import com.devsenai2A.petshop.repositories.ItensPedidoRepository;
 import com.devsenai2A.petshop.repositories.PedidoRepository;
+import com.devsenai2A.petshop.repositories.ProdutoRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -19,6 +21,8 @@ public class PedidoService {
     @Autowired private ItensPedidoService itensPedidoService; // Injeção do outro serviço
     @Autowired
     private ItensPedidoRepository itensPedidoRepository; // Nome da sua interface
+    @Autowired
+    private ProdutoRepository produtoRepository;
 
     @Transactional
     public void adicionarAoCarrinho(Long idUsuario, Integer idProduto, Integer quantidade) {
@@ -84,6 +88,23 @@ public class PedidoService {
         // Você também pode definir a data de finalização aqui se tiver o campo
         
         pedidoRepository.save(pedido);
+        
+       
+        for(ItensPedido item : itens){
+
+            Produto produto =
+                produtoRepository
+                .findById(item.getIdProdutoFk())
+                .orElseThrow();
+
+            produto.setQtd_estoque(
+                produto.getQtd_estoque()
+                - item.getQuantidade()
+            );
+
+            produtoRepository.save(produto);
+        }
+    
     }
     
     @Transactional
@@ -110,5 +131,5 @@ public class PedidoService {
         return pedidoRepository.findByIdUsuarioFk(idUsuario);
     }
     
-    
+   
 }
